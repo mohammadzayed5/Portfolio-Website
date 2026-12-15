@@ -17,11 +17,11 @@ const ASK_FALLBACK = {
   "What's your background?":
     "I'm a Director at the Chick-fil-A in Foothill Ranch, California. I started there in March 2022 as a Team Member and have been a Director since June 2024. I write the software my store runs on.\n\nI'm finishing a B.S. in Computer Science at Cal State Long Beach and graduate in May 2027. I've been programming for about 5 years. [[resume]]",
   "What did you build for Chick-fil-A?":
-    "Two things. LineReady is the app my store runs on: food-safety checks, training with videos, checklists, scheduling, team messaging and our team points system. 40 team members use it, and leaders use it every shift.\n\nI also built our store's website at cfafoothill.com. Guests get careers, catering and community pages, and the team side handles requests like time-punch fixes and sick pay. [[case:lineready]]",
+    "Two things. LineReady is the app my store of 50 team members runs on: food-safety checks, training with videos, checklists, scheduling, team messaging and our team points system. Leaders use it every shift.\n\nI also built our store's website at cfafoothill.com. Guests get careers, catering and community pages, and the team side handles requests like time-punch fixes and sick pay. [[case:lineready]]",
   "Show me LockedIn":
-    "LockedIn is a nutrition and GLP-1 tracker: meal and macro logging, barcode scanning, food search, dose logging, titration schedules and dose-vs-weight charts. It's in English, Spanish and Arabic, including right-to-left layout.\n\nIt's still in development and not publicly released yet. [[case:lockedin]]",
+    "LockedIn is a nutrition and GLP-1 tracker: meal and macro logging, barcode scanning, food search, dose logging, titration schedules and dose-vs-weight charts. It's in English, Spanish and Arabic, including right-to-left layout.\n\nIt's live on the iOS App Store and at lockedintracker.com. [[case:lockedin]]",
   "Where can I try your apps?":
-    "LineReady is at linereadyapp.com and on the iOS App Store. Mini Golf Score Tracker is at minigolfscoretracker.com and on the App Store too. My store's website is cfafoothill.com.\n\nLockedIn isn't publicly released yet. [[case:minigolf]]",
+    "LineReady is at linereadyapp.com and on the iOS App Store. LockedIn is at lockedintracker.com and on the App Store too.\n\nMini Golf Score Tracker is at minigolfscoretracker.com and on the App Store, and my store's website is cfafoothill.com. [[case:minigolf]]",
   "What's your stack?":
     "Mostly React and Vite on the front end, with Capacitor to ship the same code to iOS. On the back end, Flask, PostgreSQL and Supabase with row-level security.\n\nLanguages: Python, JavaScript, Java, C++, C and SQL. [[resume]]",
   "How do I reach you?":
@@ -31,7 +31,7 @@ const ASK_PROMPTS = Object.keys(ASK_FALLBACK);
 const ASK_PROMPTS_SHOWN = 3;
 
 const ASK_CASES = {
-  "case:lineready": { id: "lineready", name: "LineReady", sub: "Restaurant operations app, iOS and web", stat: "40 team members use it", img: "assets/shots/lineready-cover.jpg" },
+  "case:lineready": { id: "lineready", name: "LineReady", sub: "Restaurant operations app, iOS and web", stat: "Built for my store of 50 team members", img: "assets/shots/lineready-cover.jpg" },
   "case:lockedin": { id: "lockedin", name: "LockedIn", sub: "Nutrition and GLP-1 tracker", stat: "English, Spanish and Arabic", img: "assets/shots/lockedin-site.jpg" },
   "case:minigolf": { id: "minigolf", name: "Mini Golf", sub: "Multiplayer scorekeeping, iOS and web", stat: "Live on the App Store and the web", img: "assets/shots/golf-cover.jpg" },
   "case:cfa-site": { id: "cfa", name: "Chick-fil-A site", sub: "Store website and team portal", stat: "Public site and team portal in one deploy", img: "assets/shots/cfa-cover.jpg" },

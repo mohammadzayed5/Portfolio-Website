@@ -17,7 +17,7 @@ const PROJECTS = [
     year: "2026",
     role: "Solo, founder of Zayed Software LLC",
     overview:
-      "A multi-tenant restaurant operations platform I built for my own Chick-fil-A. It covers food-safety checks, training with videos, checklists, scheduling, team messaging, and a team points system, and it ships on the iOS App Store and the web from one codebase. 40 team members use it; leaders use it every shift for food-safety checks and our team points system.",
+      "A multi-tenant restaurant operations platform I built for my own Chick-fil-A, a store with 50 team members. It covers food-safety checks, training with videos, checklists, scheduling, team messaging, and a team points system, and it ships on the iOS App Store and the web from one codebase. Leaders use it every shift for food-safety checks and our team points system.",
     problem:
       "I was running shifts and watching information get lost in group chats. I wanted one tool for the people I work next to: food-safety checks, training, scheduling, messaging and accountability in one place, in English and Spanish, because our shifts are bilingual and nobody is sitting at a desk.",
     approach: [
@@ -28,7 +28,7 @@ const PROJECTS = [
       "Found and closed a production hole where invite tokens were readable by unauthenticated clients: locked the table behind row-level security, moved the lookup into a scoped RPC, then verified the fix as an anonymous client.",
     ],
     metrics: [
-      { v: "40", l: "team members use it" },
+      { v: "50", l: "team members at my store" },
       { v: "Every shift", l: "food-safety checks + team points" },
       { v: "iOS + Web", l: "one codebase" },
     ],
@@ -46,9 +46,11 @@ const PROJECTS = [
     icon: "target",
     cover: "assets/shots/lockedin-site.jpg",
     avatar: "images/Lockedinimage.png",
-    short: "Nutrition and GLP-1 tracker in English, Spanish and Arabic. Meal logging, barcode scanning, dose schedules and weight charts in one app.",
+    short: "Nutrition and GLP-1 tracker in English, Spanish and Arabic. Meal logging, barcode scanning, dose schedules and weight charts in one app. Live on the iOS App Store.",
+    status: "Live",
     color: "#3b82f6",
     liveUrl: "https://lockedintracker.com/",
+    appUrl: "https://apps.apple.com/us/app/lockedin-health-nutrition/id6798754277",
     stack: ["React 19", "Vite", "Flask", "Supabase (Postgres RLS)", "Capacitor", "RevenueCat", "PostHog", "i18n (en/es/ar)"],
     year: "2026",
     role: "Solo, founder of Zayed Software LLC",
@@ -155,7 +157,7 @@ const EXPERIENCE = [
     period: "Jun 2024 - Present",
     bullets: [
       "Customer satisfaction (CEM scores) went from 59% to 74% over two years through service initiatives and weekly coaching of leaders.",
-      "I build the weekly schedules for 40+ people around forecasted customer demand and keep labor inside the target.",
+      "I build the weekly schedules for 50 team members around forecasted customer demand and keep labor inside the target.",
       "I interview and hire team members, and I train newly promoted shift leads to run shifts on their own.",
       "I run daily operations on software I built myself, LineReady and the store site, which replaced group chats and manual request forms.",
     ],
