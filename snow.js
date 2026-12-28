@@ -17,10 +17,13 @@
     snowball: {
       enabled: true,              // press and hold on the pile to scoop a snowball (mouse and pen)
       maxSize: 22,                // px across, the biggest a ball can get
-      startSize: 8,               // px across right after the first scoop
+      minSize: 6,                 // px across; a press that would scoop less makes no ball
+      pressReach: 24,             // px each side of the pointer checked for snow on a press
+      scoopRadius: 16,            // px around the pointer the first scoop reaches
+      dragRadius: 10,             // px around the pointer while dragging through snow
       gravity: 1400,              // px per second squared once thrown
-      throwScale: 1,              // 1 = the pointer's own speed
-      maxThrow: 1100,             // px per second, so a hard flick stays mostly on screen
+      throwWindowMs: 90,          // release speed = the pointer's average over this window
+      maxThrow: 1500,             // px per second
     },
   };
 
@@ -56,7 +59,8 @@
     ".snow-toggle:hover{color:#fff;border-color:#93c5fd}" +
     ".snow-toggle:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}" +
     ".snow-toggle[data-on=false]{color:#64748b}" +
-    ".snow-toggle svg{width:18px;height:18px}";
+    ".snow-toggle svg{width:18px;height:18px}" +
+    "html.snow-grabbing,html.snow-grabbing *{cursor:grabbing!important;-webkit-user-select:none!important;user-select:none!important}";
   var style = document.createElement("style");
   style.textContent = css;
   document.head.appendChild(style);
@@ -355,36 +359,41 @@
     for (var i = 0; i < n; i++) pts.push(rand(0.9, 1.04));
     return pts;
   }
-  // Is a viewport point inside the pile band?
+  // Is a press here on the pile? Moving the cursor in has usually brushed the spot right
+  // under it already, so the snow just beside it counts too.
   function pileHit(x, y) {
     if (!rect || !heights.length) return false;
     var lx = x - (rect.left - EDGE), ly = y - rect.top;
     if (lx < 0 || lx > rect.width + EDGE * 2) return false;
-    var i = Math.min(heights.length - 1, Math.round(lx / COL));
-    var b = baseOffset(lx), surface = b - heights[i] * edgeTaper(lx);
-    return heights[i] >= 3 && ly >= surface - 6 && ly <= b + 3;
+    var i = Math.min(heights.length - 1, Math.round(lx / COL)), reach = Math.ceil(SB.pressReach / COL), near = 0;
+    for (var j = Math.max(0, i - reach); j <= Math.min(heights.length - 1, i + reach); j++) near = Math.max(near, heights[j]);
+    var b = baseOffset(lx);
+    return near >= 3 && ly >= b - near * edgeTaper(lx) - 6 && ly <= b + 8;
   }
-  // Take snow from the columns around a point, return the area taken.
-  function scoopAt(x, y, radius) {
+  // Take snow from the columns around a point (most at the centre, less toward the edge),
+  // up to `want` px^2 of packed ball; returns the packed area taken.
+  function scoopAt(x, y, radius, want) {
     var lx = x - (rect.left - EDGE), ly = y - rect.top, got = 0;
     var i0 = Math.max(0, Math.floor((lx - radius) / COL)), i1 = Math.min(heights.length - 1, Math.ceil((lx + radius) / COL));
-    for (var i = i0; i <= i1; i++) {
-      var cx = colX(i), b = baseOffset(cx);
-      if (ly < b - heights[i] * edgeTaper(cx) - 8 || ly > b + 6) continue;
-      var take = Math.max(0, heights[i] - 1.4);
-      heights[i] -= take; got += take * COL;
+    for (var i = i0; i <= i1 && got < want; i++) {
+      var cx = colX(i), b = baseOffset(cx), dx = Math.abs(cx - lx) / radius;
+      if (dx >= 1) continue;
+      if (ly < b - heights[i] * edgeTaper(cx) - 10 || ly > b + 8) continue;
+      var nh = Math.max(1.4, heights[i] * dx * dx), take = heights[i] - nh;
+      if (take <= 0) continue;
+      heights[i] = nh; got += take * COL * 0.6;
     }
     return got;
   }
   function scoopAlong(x0, y0, x1, y1) {
     if (!rect) return;
-    var room = areaOf(SB.maxSize) - held.area;
-    if (room <= 0) return;
-    var steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3)), got = 0;
-    for (var s = 0; s <= steps && got < room / 0.6; s++) {
-      got += scoopAt(x0 + (x1 - x0) * s / steps, y0 + (y1 - y0) * s / steps, 6);
+    var steps = Math.min(60, Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3)));
+    for (var s = 1; s <= steps; s++) {
+      var room = areaOf(SB.maxSize) - held.area;
+      if (room <= 0.5) break;
+      held.area += scoopAt(x0 + (x1 - x0) * s / steps, y0 + (y1 - y0) * s / steps, SB.dragRadius, room);
     }
-    held.area = Math.min(areaOf(SB.maxSize), held.area + got * 0.6);
+    held.area = Math.min(areaOf(SB.maxSize), held.area);
   }
   function burst(x, y, size, intoPile) {
     var n = Math.round(6 + size * 0.9);
@@ -402,29 +411,46 @@
     }
   }
   if (SB.enabled) {
+    var root = document.documentElement;
     window.addEventListener("pointerdown", function (e) {
-      if (!on || !running || e.pointerType === "touch" || e.button !== 0) return;
+      if (!on || !running || held || e.pointerType === "touch" || e.button !== 0) return;
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       if (!pileHit(e.clientX, e.clientY)) return;
-      var got = scoopAt(e.clientX, e.clientY, SB.startSize / 2 + 3);
-      held = { x: e.clientX, y: e.clientY, area: Math.max(areaOf(SB.startSize), Math.min(areaOf(SB.maxSize), got * 0.6)),
-        outline: ballOutline(), rot: rand(0, 6.28) };
+      var got = scoopAt(e.clientX, e.clientY, SB.scoopRadius, areaOf(SB.maxSize));
+      if (got < areaOf(SB.minSize)) return; // too little snow here: the press goes to the page as usual
+      held = { x: e.clientX, y: e.clientY, area: Math.min(areaOf(SB.maxSize), got),
+        outline: ballOutline(), rot: rand(0, 6.28), hist: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
       lastPt = { x: e.clientX, y: e.clientY }; lastMoveT = performance.now(); vel.x = vel.y = 0;
-      e.preventDefault(); // no text selection or focus change while scooping
+      root.classList.add("snow-grabbing");
+      e.preventDefault(); // no text selection, drag image or focus change while scooping
     });
+    window.addEventListener("pointermove", function (e) {
+      if (!held || e.pointerType === "touch") return;
+      var t = performance.now(), h = held.hist;
+      h.push({ x: e.clientX, y: e.clientY, t: t });
+      while (h.length > 2 && t - h[0].t > 400) h.shift();
+    }, { passive: true });
+    window.addEventListener("dragstart", function (e) { if (held) e.preventDefault(); });
     // The click that ends a scoop started on snow, not on the page underneath, so it is dropped.
     window.addEventListener("click", function (ev) {
       if (performance.now() < swallowClickUntil) { ev.stopPropagation(); ev.preventDefault(); swallowClickUntil = 0; }
     }, true);
-    var release = function () {
+    var release = function (e) {
       if (!held) return;
-      var recent = performance.now() - lastMoveT < 80;
-      var tvx = recent ? vel.x * SB.throwScale : 0, tvy = recent ? vel.y * SB.throwScale : 0;
+      var now = performance.now(), h = held.hist, last = h[h.length - 1], first = null, tvx = 0, tvy = 0;
+      var cancelled = !e || e.type !== "pointerup";
+      if (!cancelled && now - last.t < SB.throwWindowMs) { // a pointer held still before letting go just drops the ball
+        for (var i = h.length - 1; i >= 0 && last.t - h[i].t <= SB.throwWindowMs; i--) first = h[i];
+        var dt = first ? (last.t - first.t) / 1000 : 0;
+        if (dt > 0.008) { tvx = (last.x - first.x) / dt; tvy = (last.y - first.y) / dt; }
+      }
       var sp = Math.hypot(tvx, tvy);
       if (sp > SB.maxThrow) { tvx *= SB.maxThrow / sp; tvy *= SB.maxThrow / sp; }
       balls.push({ x: held.x, y: held.y, vx: tvx, vy: tvy,
-        size: sizeOf(held.area), outline: held.outline, rot: held.rot, spin: recent ? vel.x * 0.004 : 0 });
+        size: sizeOf(held.area), outline: held.outline, rot: held.rot, spin: tvx * 0.004 });
       held = null;
-      swallowClickUntil = performance.now() + 60;
+      root.classList.remove("snow-grabbing");
+      swallowClickUntil = now + 60;
     };
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", release);
@@ -639,6 +665,7 @@
       pctx.clearRect(0, 0, pileW, pileH);
       xctx.clearRect(0, 0, vw, vh);
       held = null; balls.length = bursts.length = 0;
+      document.documentElement.classList.remove("snow-grabbing");
       flakeCanvas.style.display = pileCanvas.style.display = fxCanvas.style.display = "none";
     }
   }
